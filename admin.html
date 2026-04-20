@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Адмін-панель — СОБ 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue-dark:#1a3a6b;--blue-mid:#1e5799;--blue-light:#2980d9;
+  --gold:#f5a623;--gold-dark:#d4891a;
+  --green:#27ae60;--red:#e74c3c;
+  --white:#fff;--gray-light:#f0f4f8;--gray:#e0e8f0;
+  --text-dark:#1a2840;--text-mid:#3a5070;
+  --shadow:0 4px 20px rgba(26,58,107,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Open Sans',sans-serif;background:#e8eef5;min-height:100vh;}
+
+/* LOGIN */
+.login-overlay{position:fixed;inset:0;background:linear-gradient(135deg,var(--blue-dark),#0f2548);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;}
+.login-box{background:#fff;border-radius:20px;padding:40px 32px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center;}
+.login-logo{font-size:52px;margin-bottom:8px;}
+.login-title{font-family:'Montserrat',sans-serif;font-size:17px;font-weight:800;color:var(--blue-dark);margin-bottom:4px;}
+.login-sub{font-size:12px;color:#888;margin-bottom:26px;}
+.lf{margin-bottom:12px;text-align:left;}
+.lf label{font-size:11px;font-weight:600;color:var(--text-mid);display:block;margin-bottom:4px;}
+.lf input{width:100%;padding:10px 13px;border:2px solid var(--gray);border-radius:8px;font-size:13px;font-family:'Open Sans',sans-serif;outline:none;transition:border .2s;}
+.lf input:focus{border-color:var(--blue-mid);}
+.login-err{color:#e74c3c;font-size:12px;margin-bottom:8px;display:none;}
+.btn-login{width:100%;padding:12px;background:linear-gradient(135deg,var(--blue-mid),var(--blue-dark));color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:'Montserrat',sans-serif;cursor:pointer;}
+
+/* HEADER */
+header{background:linear-gradient(135deg,var(--blue-dark),var(--blue-mid));padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:62px;box-shadow:0 2px 14px rgba(0,0,0,.25);position:sticky;top:0;z-index:100;}
+.hdr-left{display:flex;align-items:center;gap:12px;min-width:0;}
+.hdr-logo{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f5c842,#d4891a);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+.hdr-title h1{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:#fff;}
+.hdr-title p{font-size:10px;color:rgba(255,255,255,.8);}
+.hdr-right{display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.btn-nav{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);color:#fff;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:12px;text-decoration:none;white-space:nowrap;}
+.btn-nav:hover{background:rgba(255,255,255,.25);}
+
+.page-hero{background:linear-gradient(135deg,var(--blue-dark),var(--blue-mid));padding:22px 48px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.page-hero h2{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:#fff;}
+.page-hero p{font-size:12px;color:rgba(255,255,255,.75);margin-top:3px;}
+.badge-admin{background:var(--gold);color:#fff;font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;margin-left:10px;}
+
+/* TABS NAV */
+.admin-tabs{display:flex;background:#fff;border-bottom:2px solid var(--gray);overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.atab{padding:14px 20px;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;color:var(--text-mid);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .2s;}
+.atab:hover{color:var(--blue-mid);}
+.atab.active{color:var(--blue-mid);border-bottom-color:var(--blue-mid);}
+
+.content{padding:24px 48px;}
+.apanel{display:none;}.apanel.active{display:block;}
+
+/* FORM */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.full{grid-column:1/-1;}
+.panel{background:#fff;border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px;}
+.panel-title{font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:var(--blue-dark);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+label{font-size:11px;font-weight:600;color:var(--text-mid);display:block;margin-bottom:4px;margin-top:12px;}
+label:first-child,label:first-of-type{margin-top:0;}
+input[type=text],input[type=password],input[type=url],select,textarea{width:100%;padding:9px 12px;border:2px solid var(--gray);border-radius:8px;font-size:13px;font-family:'Open Sans',sans-serif;outline:none;transition:border .2s;color:var(--text-dark);}
+input:focus,select:focus,textarea:focus{border-color:var(--blue-mid);}
+textarea{resize:vertical;min-height:70px;}
+
+.btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;font-family:'Montserrat',sans-serif;transition:all .2s;display:inline-flex;align-items:center;gap:5px;}
+.btn-primary{background:var(--blue-mid);color:#fff;}.btn-primary:hover{background:var(--blue-dark);}
+.btn-success{background:var(--green);color:#fff;}.btn-success:hover{background:#1e8a4a;}
+.btn-danger{background:var(--red);color:#fff;}.btn-danger:hover{background:#c0392b;}
+.btn-gold{background:var(--gold);color:#fff;}.btn-gold:hover{background:var(--gold-dark);}
+.btn-sm{padding:5px 10px;font-size:11px;}
+.mt{margin-top:14px;}
+
+/* UPLOAD */
+.upload-area{border:2px dashed var(--gray);border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;background:var(--gray-light);margin-top:10px;}
+.upload-area:hover,.upload-area.drag{border-color:var(--blue-mid);background:#dde8f5;}
+.up-icon{font-size:30px;margin-bottom:6px;}
+.upload-area p{font-size:12px;color:var(--text-mid);}
+.upload-area small{font-size:10px;color:#aaa;}
+
+/* PENDING */
+.pending-list{margin-top:8px;}
+.pending-item{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#f0f7ff;border-radius:6px;margin-bottom:4px;font-size:11px;}
+.p-name{flex:1;color:var(--text-dark);}
+.p-size{color:#888;}
+.p-rm{background:none;border:none;cursor:pointer;color:var(--red);font-size:13px;}
+
+/* TOPICS/NEWS LISTS */
+.item-list{max-height:420px;overflow-y:auto;}
+.list-item{border:1px solid var(--gray);border-radius:10px;margin-bottom:8px;overflow:hidden;}
+.list-hd{padding:10px 14px;background:var(--gray-light);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.list-hd-info{min-width:0;flex:1;}
+.list-hd-title{font-weight:700;font-size:13px;color:var(--blue-dark);}
+.list-hd-sub{font-size:11px;color:#888;margin-top:2px;}
+.list-actions{display:flex;gap:5px;flex-shrink:0;}
+.list-body{padding:8px 14px;}
+.file-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--gray-light);font-size:11px;}
+.file-row:last-child{border-bottom:none;}
+.fr-name{flex:1;color:var(--text-dark);}
+
+/* YT ROWS */
+.yt-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--gray-light);font-size:11px;}
+.yt-row:last-child{border-bottom:none;}
+.yt-row-url{flex:1;color:#c0392b;word-break:break-all;}
+
+/* YT ADD FORM */
+.yt-add-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.yt-add-row input{flex:1;min-width:150px;}
+
+/* INLINE GUIDE */
+.guide{background:#f0f7ff;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:12px;color:var(--text-mid);line-height:1.6;border-left:3px solid var(--blue-light);}
+.guide strong{color:var(--blue-dark);}
+
+/* PASS ROW */
+.pass-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:flex-end;}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--green);color:#fff;padding:11px 20px;border-radius:10px;font-weight:600;font-size:13px;box-shadow:0 4px 20px rgba(0,0,0,.2);z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s;max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+.hidden{display:none!important;}
+@media(max-width:900px){
+  .content{padding:16px 12px;}.grid2{grid-template-columns:1fr;}.full{grid-column:1;}
+  .pass-grid{grid-template-columns:1fr 1fr;gap:8px;}.pass-grid>:last-child{grid-column:1/-1;}
+  .page-hero{padding:18px 16px;}.header{padding:0 12px;}
+  .atab{padding:10px 14px;font-size:11px;}
+}
+@media(max-width:480px){
+  .pass-grid{grid-template-columns:1fr;}
+  header{padding:0 12px;}.hdr-title p{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="login-logo">⚙️</div>
+    <div class="login-title">Адмін-панель СОБ</div>
+    <div class="login-sub">Доступ лише для адміністратора</div>
+    <div class="lf"><label>Логін</label><input type="text" id="loginUser" placeholder="admin" autocomplete="username"></div>
+    <div class="lf"><label>Пароль</label><input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password"></div>
+    <div class="login-err" id="loginErr">❌ Невірний логін або пароль</div>
+    <button class="btn-login" onclick="doLogin()">Увійти</button>
+  </div>
+</div>
+
+<header>
+  <div class="hdr-left">
+    <div class="hdr-logo">🛡️</div>
+    <div class="hdr-title">
+      <h1>Єдина інформаційно-методична платформа відділу СОБ</h1>
+      <p>УПП в Чернівецькій області</p>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <a href="materials.html" class="btn-nav">📁 Матеріали</a>
+    <a href="index.html" class="btn-nav">🏠 Головна</a>
+    <button class="btn-nav" style="background:rgba(231,76,60,.7);border-color:rgba(231,76,60,.4)" onclick="doLogout()">🔒 Вийти</button>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div>
+    <h2>⚙️ Адмін-панель <span class="badge-admin">⭐ ADMIN</span></h2>
+    <p>Керування матеріалами, новинами та налаштуваннями — без зміни коду</p>
+  </div>
+</div>
+
+<!-- ADMIN TABS -->
+<div class="admin-tabs">
+  <div class="atab active" onclick="switchATab('topics',this)">📁 Теми та матеріали</div>
+  <div class="atab" onclick="switchATab('news',this)">📰 Новини</div>
+  <div class="atab" onclick="switchATab('settings',this)">⚙️ Налаштування</div>
+</div>
+
+<div class="content">
+
+  <!-- ═══ TAB: TOPICS ═══ -->
+  <div class="apanel active" id="panel-topics">
+    <div class="grid2">
+
+      <!-- ADD TOPIC -->
+      <div class="panel">
+        <div class="panel-title">📂 Додати нову тему</div>
+        <label>Назва теми *</label>
+        <input type="text" id="topicTitle" placeholder="Наприклад: Булінг у школі">
+        <label>Розділ</label>
+        <select id="topicCat">
+          <option value="zakon">🧾 Законодавча база</option>
+          <option value="metodychni">📘 Методичні рекомендації</option>
+          <option value="navchalni">📂 Навчально-інформаційні матеріали</option>
+          <option value="shablony">🖨️ Шаблони та роздруківки</option>
+          <option value="fabuly">📑 Фабули та матеріали до протоколів</option>
+        </select>
+        <label>Опис (необов'язково)</label>
+        <textarea id="topicDesc" placeholder="Короткий опис..."></textarea>
+        <div class="mt">
+          <button class="btn btn-success" onclick="addTopic()">➕ Створити тему</button>
+        </div>
+      </div>
+
+      <!-- ADD FILES + YT -->
+      <div class="panel">
+        <div class="panel-title">📎 Додати файли до теми</div>
+        <label>Оберіть тему</label>
+        <select id="targetTopic"><option value="">— Спочатку створіть тему —</option></select>
+
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()" id="uploadArea">
+          <div class="up-icon">📤</div>
+          <p>Натисніть або перетягніть файли</p>
+          <small>PDF, DOC, XLS, PPT, ZIP та інші</small>
+        </div>
+        <input type="file" id="fileInput" multiple style="display:none">
+        <div class="pending-list" id="pendingList"></div>
+        <div id="uploadBtnWrap" style="display:none;margin-top:10px;">
+          <button class="btn btn-primary" onclick="uploadFiles()">💾 Зберегти файли</button>
+        </div>
+
+        <!-- YT section — shown only when navchalni topic selected -->
+        <div id="ytSection" class="hidden" style="margin-top:16px;border-top:1px solid var(--gray);padding-top:14px;">
+          <div style="font-family:Montserrat;font-size:12px;font-weight:700;color:#c0392b;margin-bottom:8px;">▶ Додати YouTube посилання</div>
+          <label>Назва відео</label>
+          <input type="text" id="ytTitle" placeholder="Назва відео або опис">
+          <label>Посилання YouTube *</label>
+          <input type="url" id="ytUrl" placeholder="https://youtube.com/watch?v=...">
+          <div class="mt">
+            <button class="btn btn-danger btn-sm" onclick="addYouTube()" style="background:#e74c3c">▶ Додати відео</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOPICS MANAGER -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>🗂️ Всі теми та матеріали</span>
+        <button class="btn btn-danger btn-sm" onclick="clearTopics()">🗑️ Очистити всі теми</button>
+      </div>
+      <div class="item-list" id="topicsList"></div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB: NEWS ═══ -->
+  <div class="apanel" id="panel-news">
+    <div class="guide">
+      <strong>Як додати новину:</strong> введіть назву і текст, оберіть тип (новина / документ / фото), при потребі прикріпіть файл або фото. Новина з'явиться на головній сторінці у блоці "Останні новини" і при кліку відкриється детальна сторінка.
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-title">➕ Додати новину</div>
+        <label>Заголовок новини *</label>
+        <input type="text" id="newsTitle" placeholder="Наприклад: Нові рекомендації щодо булінгу">
+        <label>Тип</label>
+        <select id="newsType">
+          <option value="new">📰 Новина</option>
+          <option value="doc">📄 Документ</option>
+          <option value="photo">📷 Фото</option>
+        </select>
+        <label>Текст / опис</label>
+        <textarea id="newsText" placeholder="Короткий зміст або опис..."></textarea>
+        <label>Дата</label>
+        <input type="text" id="newsDate" placeholder="дд.мм.рррр">
+
+        <div class="upload-area" onclick="document.getElementById('newsFile').click()" id="newsUploadArea" style="margin-top:12px;">
+          <div class="up-icon">📎</div>
+          <p>Прикріпити документ або фото (необов'язково)</p>
+          <small>PDF, DOC, JPG, PNG тощо</small>
+        </div>
+        <input type="file" id="newsFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif" style="display:none">
+        <div id="newsFilePending" style="margin-top:6px;font-size:11px;color:var(--text-mid);"></div>
+
+        <div class="mt">
+          <button class="btn btn-success" onclick="addNews()">➕ Додати новину</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📋 Всі новини</div>
+        <div class="item-list" id="newsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB: SETTINGS ═══ -->
+  <div class="apanel" id="panel-settings">
+    <div class="panel">
+      <div class="panel-title">🔐 Зміна паролю адміністратора</div>
+      <div class="pass-grid">
+        <div><label>Поточний пароль</label><input type="password" id="oldPass" placeholder="••••••••"></div>
+        <div><label>Новий пароль</label><input type="password" id="newPass" placeholder="••••••••"></div>
+        <div><label>Підтвердити</label><input type="password" id="confPass" placeholder="••••••••"></div>
+        <div><label>&nbsp;</label><button class="btn btn-gold" onclick="changePass()" style="width:100%">🔑 Змінити</button></div>
+      </div>
+      <div id="passMsg" style="font-size:12px;margin-top:8px;"></div>
+    </div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── AUTH ──────────────────────────────────────────────────────────────────
+const ADMIN = 'admin';
+function getPass(){ return localStorage.getItem('sob_admin_pass')||'sob2024'; }
+
+function checkLogin(){
+  if(sessionStorage.getItem('sob_logged')==='true'){
+    document.getElementById('loginOverlay').classList.add('hidden');
+    renderAll();
+  }
+}
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  if(u===ADMIN && p===getPass()){
+    sessionStorage.setItem('sob_logged','true');
+    document.getElementById('loginOverlay').classList.add('hidden');
+    renderAll();
+  } else { document.getElementById('loginErr').style.display='block'; }
+}
+function doLogout(){ sessionStorage.removeItem('sob_logged'); location.reload(); }
+document.getElementById('loginPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+
+// ── TOAST ─────────────────────────────────────────────────────────────────
+function toast(msg,col='#27ae60'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.background=col;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── ADMIN TABS ────────────────────────────────────────────────────────────
+function switchATab(id,el){
+  document.querySelectorAll('.atab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.apanel').forEach(p=>p.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+}
+
+// ── DATA ──────────────────────────────────────────────────────────────────
+function getData(){ return JSON.parse(localStorage.getItem('sob_materials')||'[]'); }
+function saveData(d){ localStorage.setItem('sob_materials',JSON.stringify(d)); }
+function getNews(){ return JSON.parse(localStorage.getItem('sob_news')||'[]'); }
+function saveNews(d){ localStorage.setItem('sob_news',JSON.stringify(d)); }
+
+// ── TOPICS ────────────────────────────────────────────────────────────────
+function addTopic(){
+  const title=document.getElementById('topicTitle').value.trim();
+  if(!title){ toast('Введіть назву!','#e74c3c'); return; }
+  const data=getData();
+  if(data.find(t=>t.title===title)){ toast('Тема вже існує!','#e67e22'); return; }
+  data.push({id:Date.now(),title,category:document.getElementById('topicCat').value,desc:document.getElementById('topicDesc').value.trim(),files:[],videos:[]});
+  saveData(data);
+  document.getElementById('topicTitle').value='';
+  document.getElementById('topicDesc').value='';
+  renderAll(); toast('✅ Тему додано!');
+}
+
+// ── FILES ─────────────────────────────────────────────────────────────────
+let pending=[];
+document.getElementById('fileInput').addEventListener('change',function(){
+  Array.from(this.files).forEach(f=>pending.push(f)); renderPending(); this.value='';
+});
+const ua=document.getElementById('uploadArea');
+ua.addEventListener('dragover',e=>{e.preventDefault();ua.classList.add('drag');});
+ua.addEventListener('dragleave',()=>ua.classList.remove('drag'));
+ua.addEventListener('drop',e=>{ e.preventDefault();ua.classList.remove('drag'); Array.from(e.dataTransfer.files).forEach(f=>pending.push(f)); renderPending(); });
+function renderPending(){
+  document.getElementById('pendingList').innerHTML=pending.map((f,i)=>`
+    <div class="pending-item"><span class="p-name">📄 ${f.name}</span><span class="p-size">${fmt(f.size)}</span><button class="p-rm" onclick="rmPending(${i})">✕</button></div>`).join('');
+  document.getElementById('uploadBtnWrap').style.display=pending.length?'block':'none';
+}
+function rmPending(i){ pending.splice(i,1); renderPending(); }
+function fmt(b){ if(b<1024)return b+' B'; if(b<1048576)return(b/1024).toFixed(1)+' KB'; return(b/1048576).toFixed(1)+' MB'; }
+
+function uploadFiles(){
+  const tid=parseInt(document.getElementById('targetTopic').value);
+  if(!tid){ toast('Оберіть тему!','#e74c3c'); return; }
+  if(!pending.length){ toast('Оберіть файли!','#e74c3c'); return; }
+  const data=getData(); const topic=data.find(t=>t.id===tid); if(!topic)return;
+  let done=0;
+  pending.forEach(file=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      topic.files.push({name:file.name,size:fmt(file.size),url:e.target.result});
+      done++;
+      if(done===pending.length){ saveData(data); pending=[]; renderPending(); renderAll(); toast(`✅ Додано ${done} файл(ів)`); }
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+// ── YOUTUBE ───────────────────────────────────────────────────────────────
+document.getElementById('targetTopic').addEventListener('change',function(){
+  const tid=parseInt(this.value);
+  const data=getData(); const topic=data.find(t=>t.id===tid);
+  const ytSec=document.getElementById('ytSection');
+  if(topic && topic.category==='navchalni') ytSec.classList.remove('hidden');
+  else ytSec.classList.add('hidden');
+});
+
+function addYouTube(){
+  const tid=parseInt(document.getElementById('targetTopic').value);
+  const url=document.getElementById('ytUrl').value.trim();
+  const title=document.getElementById('ytTitle').value.trim();
+  if(!tid){ toast('Оберіть тему!','#e74c3c'); return; }
+  if(!url){ toast('Введіть посилання!','#e74c3c'); return; }
+  if(!url.includes('youtube') && !url.includes('youtu.be')){ toast('Введіть YouTube посилання!','#e67e22'); return; }
+  const data=getData(); const topic=data.find(t=>t.id===tid); if(!topic)return;
+  if(!topic.videos) topic.videos=[];
+  topic.videos.push({url,title:title||url});
+  saveData(data);
+  document.getElementById('ytUrl').value='';
+  document.getElementById('ytTitle').value='';
+  renderAll(); toast('▶ Відео додано!');
+}
+
+// ── DELETE ────────────────────────────────────────────────────────────────
+function deleteTopic(id){
+  if(!confirm('Видалити тему?'))return;
+  saveData(getData().filter(t=>t.id!==id));
+  renderAll(); toast('🗑️ Видалено','#e74c3c');
+}
+function deleteFile(tid,fname){
+  if(!confirm(`Видалити "${fname}"?`))return;
+  const data=getData(); const t=data.find(x=>x.id===tid);
+  if(t) t.files=t.files.filter(f=>f.name!==fname);
+  saveData(data); renderAll(); toast('🗑️ Файл видалено','#e74c3c');
+}
+function deleteYT(tid,idx){
+  const data=getData(); const t=data.find(x=>x.id===tid);
+  if(t && t.videos) t.videos.splice(idx,1);
+  saveData(data); renderAll(); toast('🗑️ Відео видалено','#e74c3c');
+}
+function clearTopics(){
+  if(!confirm('Видалити ВСІ теми?'))return;
+  localStorage.removeItem('sob_materials'); renderAll(); toast('🗑️ Всі теми видалено','#e74c3c');
+}
+
+// ── NEWS ──────────────────────────────────────────────────────────────────
+let newsFilePending=null;
+document.getElementById('newsFile').addEventListener('change',function(){
+  if(this.files[0]){ newsFilePending=this.files[0]; document.getElementById('newsFilePending').textContent='📎 '+newsFilePending.name; }
+});
+
+// set today's date
+document.addEventListener('DOMContentLoaded',()=>{
+  const d=new Date(); document.getElementById('newsDate').value=d.toLocaleDateString('uk-UA');
+});
+
+function addNews(){
+  const title=document.getElementById('newsTitle').value.trim();
+  if(!title){ toast('Введіть заголовок!','#e74c3c'); return; }
+  const obj={
+    id:'n'+Date.now(), title,
+    type:document.getElementById('newsType').value,
+    text:document.getElementById('newsText').value.trim(),
+    date:document.getElementById('newsDate').value||new Date().toLocaleDateString('uk-UA'),
+    fileName:newsFilePending?newsFilePending.name:null,
+    fileUrl:null
+  };
+  if(newsFilePending){
+    const r=new FileReader();
+    r.onload=e=>{
+      obj.fileUrl=e.target.result;
+      const news=getNews(); news.unshift(obj); saveNews(news);
+      resetNewsForm(); renderAll(); toast('✅ Новину додано!');
+    };
+    r.readAsDataURL(newsFilePending);
+  } else {
+    const news=getNews(); news.unshift(obj); saveNews(news);
+    resetNewsForm(); renderAll(); toast('✅ Новину додано!');
+  }
+}
+function resetNewsForm(){
+  ['newsTitle','newsText','newsDate'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('newsType').value='new';
+  document.getElementById('newsFilePending').textContent='';
+  newsFilePending=null;
+  document.getElementById('newsFile').value='';
+  // reset date
+  document.getElementById('newsDate').value=new Date().toLocaleDateString('uk-UA');
+}
+function deleteNews(id){
+  if(!confirm('Видалити новину?'))return;
+  saveNews(getNews().filter(n=>n.id!==id));
+  renderAll(); toast('🗑️ Видалено','#e74c3c');
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+const CAT_NAMES={zakon:'🧾 Законодавча база',metodychni:'📘 Методичні',navchalni:'📂 Навчально-інформаційні',shablony:'🖨️ Шаблони',fabuly:'📑 Фабули'};
+
+function renderAll(){
+  const data=getData();
+  // select
+  const sel=document.getElementById('targetTopic');
+  sel.innerHTML=data.length
+    ?'<option value="">— Оберіть тему —</option>'+data.map(t=>`<option value="${t.id}">${t.title}</option>`).join('')
+    :'<option value="">— Спочатку створіть тему —</option>';
+
+  // topics list
+  const tlist=document.getElementById('topicsList');
+  if(!data.length){ tlist.innerHTML='<div style="text-align:center;padding:26px;color:#bbb;font-size:13px;">Тем ще немає ☝️</div>'; }
+  else {
+    tlist.innerHTML=data.map(topic=>{
+      const ytRows=(topic.videos||[]).map((v,i)=>`
+        <div class="yt-row">
+          <span style="font-size:14px;flex-shrink:0">▶️</span>
+          <span class="yt-row-url">${v.title||v.url}</span>
+          <button class="btn btn-danger btn-sm" onclick="deleteYT(${topic.id},${i})">✕</button>
+        </div>`).join('');
+      const fileRows=topic.files.map(f=>`
+        <div class="file-row">
+          <span style="font-size:14px;flex-shrink:0">📄</span>
+          <span class="fr-name">${f.name} <span style="color:#aaa">(${f.size})</span></span>
+          <button class="btn btn-danger btn-sm" onclick="deleteFile(${topic.id},'${f.name.replace(/'/g,"\\'")}')">✕</button>
+        </div>`).join('');
+      return `
+        <div class="list-item">
+          <div class="list-hd">
+            <div class="list-hd-info">
+              <div class="list-hd-title">📂 ${topic.title}</div>
+              <div class="list-hd-sub">${CAT_NAMES[topic.category]||''} · ${topic.files.length} файл(ів)${(topic.videos&&topic.videos.length)?` · ${topic.videos.length} відео`:''}</div>
+            </div>
+            <div class="list-actions"><button class="btn btn-danger btn-sm" onclick="deleteTopic(${topic.id})">🗑️</button></div>
+          </div>
+          <div class="list-body">
+            ${fileRows||'<div style="color:#bbb;font-size:11px;padding:4px 0">Файлів немає</div>'}
+            ${ytRows}
+          </div>
+        </div>`; }).join('');
+  }
+
+  // news list
+  const allNews=getNews();
+  const nlist=document.getElementById('newsList');
+  if(!allNews.length){ nlist.innerHTML='<div style="color:#bbb;font-size:12px;padding:10px 0">Новин ще немає</div>'; }
+  else {
+    nlist.innerHTML=allNews.map(n=>`
+      <div class="list-item">
+        <div class="list-hd">
+          <div class="list-hd-info">
+            <div class="list-hd-title">${n.title}</div>
+            <div class="list-hd-sub">${n.date} · ${n.type==='photo'?'📷 Фото':n.type==='doc'?'📄 Документ':'📰 Новина'}${n.fileName?' · '+n.fileName:''}</div>
+          </div>
+          <div class="list-actions"><button class="btn btn-danger btn-sm" onclick="deleteNews('${n.id}')">🗑️</button></div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+// ── CHANGE PASSWORD ───────────────────────────────────────────────────────
+function changePass(){
+  const o=document.getElementById('oldPass').value;
+  const n=document.getElementById('newPass').value;
+  const c=document.getElementById('confPass').value;
+  const m=document.getElementById('passMsg');
+  if(o!==getPass()){ m.style.color='#e74c3c'; m.textContent='❌ Поточний пароль невірний'; return; }
+  if(n.length<6){ m.style.color='#e74c3c'; m.textContent='❌ Мін. 6 символів'; return; }
+  if(n!==c){ m.style.color='#e74c3c'; m.textContent='❌ Паролі не збігаються'; return; }
+  localStorage.setItem('sob_admin_pass',n);
+  m.style.color='#27ae60'; m.textContent='✅ Пароль змінено!';
+  ['oldPass','newPass','confPass'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ Пароль оновлено!');
+}
+
+checkLogin();
+</script>
+</body>
+</html>
